@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "101570521469",
+    "project_id": "fluttercourse-b4fa3",
+    "storage_bucket": "fluttercourse-b4fa3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:101570521469:android:459eda0a1ca71c96a54414",
+        "android_client_info": {
+          "package_name": "com.example.task4"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6wrnuR0RFvSQWdSgTuEWjM9-auhVvnzc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
