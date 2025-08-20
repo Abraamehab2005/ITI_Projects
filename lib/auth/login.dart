@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:task4/auth/signup.dart';
+import 'package:task4/components/customlogoauth.dart';
+import 'package:task4/components/textformfield.dart';
+import 'package:task4/components/customloginauth.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -8,160 +13,123 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
+  final TextEditingController email = TextEditingController();
+  final TextEditingController password = TextEditingController();
+
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    if (email.text.isEmpty || password.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter both email and password'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    try {
+      // هنا تسجيل الدخول فعليًا في Firebase
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email.text.trim(),
+        password: password.text.trim(),
+      );
+
+      // لو نجح هيتحول تلقائي لـ HomeView من AuthWrapper
+    } on FirebaseAuthException catch (e) {
+      String message = '';
+      if (e.code == 'user-not-found') {
+        message = 'No user found for that email.';
+      } else if (e.code == 'wrong-password') {
+        message = 'Wrong password provided.';
+      } else {
+        message = e.message ?? 'Login failed';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.only(top: 60, left: 20, right: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: CircleAvatar(
-                radius: 50,
-                backgroundImage: AssetImage(
-                  'assets/WhatsApp Image 2025-07-14 at 12.52.04_220af0d6.jpg',
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Login',
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Text(
-              'Login to continue using the app',
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Text(
-              'Email',
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            TextField(
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.grey[200],
-                hintText: 'Enter your email',
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(25),
-                    borderSide: BorderSide(color: Colors.grey)),
-              ),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Text(
-              'Password',
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            TextField(
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.grey[200],
-                hintText: 'Enter password',
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(25),
-                    borderSide: BorderSide(color: Colors.grey)),
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 10),
-              alignment: Alignment.topRight,
-              child: Text(
-                'Forgot Password?',
-                style: TextStyle(
-                  fontSize: 14,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                minimumSize: const Size(400, 50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                  side: const BorderSide(
-                    color: Colors.blue,
-                    width: 2,
-                  ),
-                ),
-              ),
-              child: const Text(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CustomLogoAuth(),
+              const SizedBox(height: 20),
+              const Text(
                 'Login',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                ),
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
               ),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Center(
-              child: Text(
-                'Or Login With',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 16,
-                ),
+              const SizedBox(height: 10),
+              Text(
+                'Login to continue using the app',
+                style: TextStyle(color: Colors.grey[700], fontSize: 16),
               ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Google
-                IconButton(
-                  onPressed: () {},
-                  icon: Image.asset(
-                    'assets/Google-favicon-2015.png',
-                  ),
-                  iconSize: 40,
-                ),
-                const SizedBox(width: 20),
-                IconButton(
-                  onPressed: () {
-                    // هنا الكود اللي هيعمل تسجيل دخول بفيسبوك
-                  },
-                  icon: Image.asset(
-                    'assets/Facebook_Logo_(2019).png',
-                  ),
-                  iconSize: 40,
-                ),
-                const SizedBox(width: 20),
-                IconButton(
-                  onPressed: () {
-                    // هنا الكود اللي هيعمل تسجيل دخول بتويتر
-                  },
-                  icon: Image.asset(
-                    'assets/twitter-bird-symbols-png-logo-0.png',
-                  ),
-                  iconSize: 40,
-                ),
-              ],
-            )
-          ],
+              const SizedBox(height: 20),
+              const Text(
+                'Email',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              CustomFormField(
+                hintText: 'Enter Your Email',
+                myController: email,
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Password',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              CustomFormField(
+                hintText: 'Enter Your Password',
+                myController: password,
+                isPassword: true,
+              ),
+              const SizedBox(height: 20),
+              CustomLoginAuth(
+                title: 'Login',
+                onPressed: _handleLogin,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text("Don't have an account?"),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const SignUp(),
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      'Sign Up',
+                      style: TextStyle(
+                        color: Colors.blue,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  )
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
